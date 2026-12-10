@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Orbit AI - Configuration</title>
+  <style>
+    :root { 
+      --bg: #f5f7fb; 
+      --card: #ffffff; 
+      --text: #202124; 
+      --border: #e0e4ec; 
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --success: #34a853;
+      --danger: #ea4335;
+      --muted: #5f6368;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { 
+        --bg: #0f1015; 
+        --card: #181920; 
+        --text: #f0f2f5; 
+        --border: #2c2e3b; 
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --muted: #9aa0a6;
+      }
+    }
+
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+      padding: 40px 20px; 
+      background: var(--bg); 
+      color: var(--text); 
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .card { 
+      background: var(--card); 
+      width: 100%;
+      max-width: 680px; 
+      padding: 32px 36px; 
+      border-radius: 16px; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18); 
+      border: 1px solid var(--border);
+    }
+    
+    h2 { 
+      color: var(--primary); 
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+      border-bottom: 2px solid var(--border); 
+      padding-bottom: 16px; 
+      margin-top: 0; 
+      font-size: 24px;
+    }
+    .header-icon { width: 34px; height: 34px; }
+
+    label { font-weight: 600; display: block; margin-top: 20px; margin-bottom: 6px; font-size: 14.5px; }
+
+    .item { 
+      display: flex; align-items: center; background: var(--card); border: 1px solid var(--border); 
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 8px; border-left: 5px solid var(--primary); cursor: grab;
+      user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      position: relative;
+    }
+    .item:hover {
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .item:active {
+      cursor: grabbing;
+    }
+    .drag-handle {
+      cursor: grab;
+      font-size: 17px;
+      color: var(--muted);
+      opacity: 0.5;
+      padding-right: 8px;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .item:hover .drag-handle {
+      opacity: 1;
+      color: var(--primary);
+    }
+    .item:active .drag-handle {
+      cursor: grabbing;
+    }
+
+    .item.sub-item {
+      margin-left: 32px;
+      border-left: 4px solid var(--success);
+      background: rgba(52, 168, 83, 0.06);
+      font-size: 14px;
+    }
+    .item.sub-item:hover .drag-handle {
+      color: var(--success);
+    }
+
+    .item.dragging { 
+      opacity: 0.35; 
+      background: rgba(26, 115, 232, 0.15); 
+      border: 1px dashed var(--primary);
+      transform: scale(0.99);
+    }
+    .item.drag-over-top {
+      box-shadow: 0 -4px 0 0 var(--primary), 0 4px 12px rgba(26, 115, 232, 0.2);
+      transform: translateY(2px);
+    }
+    .item.drag-over-bottom {
+      box-shadow: 0 4px 0 0 var(--primary), 0 4px 12px rgba(26, 115, 232, 0.2);
+      transform: translateY(-2px);
+    }
+    .item.sub-item.drag-over-top {
+      box-shadow: 0 -4px 0 0 var(--success), 0 4px 12px rgba(52, 168, 83, 0.2);
+    }
+    .item.sub-item.drag-over-bottom {
+      box-shadow: 0 4px 0 0 var(--success), 0 4px 12px rgba(52, 168, 83, 0.2);
+    }
+
+    .btn-action { cursor: pointer; background: none; border: none; font-size: 16px; padding: 6px 8px; border-radius: 6px; }
+    .btn-action:hover { background: rgba(128,128,128,0.2); }
+
+    .form-group { 
+      background: rgba(128,128,128,0.06); 
+      padding: 20px; 
+      border-radius: 12px; 
+      margin-top: 24px; 
+      border: 1px solid var(--border); 
+    }
+    input, textarea, select { 
+      width: 100%; padding: 11px 13px; margin: 8px 0; border: 1px solid var(--border); 
+      border-radius: 8px; box-sizing: border-box; background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 14px;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    
+    .switch { position: relative; display: inline-block; width: 44px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #888; transition: .3s; border-radius: 22px; }
+    input:checked + .slider { background-color: var(--primary); }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    
+    /* Bouton principal moderne (Ajouter / Mettre à jour) */
+    .btn-primary-action, #addBtn, #addVisionBtn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex: 1;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+    .btn-primary-action:hover, #addBtn:hover, #addVisionBtn:hover {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+      transform: translateY(-1.5px);
+    }
+    .btn-primary-action:active, #addBtn:active, #addVisionBtn:active {
+      transform: translateY(0.5px) scale(0.99);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Bouton secondaire moderne (Annuler) */
+    .btn-secondary-action, #cancelBtn, #cancelVisionBtn {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 20px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      display: none;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    .btn-secondary-action:hover, #cancelBtn:hover, #cancelVisionBtn:hover {
+      background: rgba(148, 163, 184, 0.22);
+      border-color: var(--muted);
+      transform: translateY(-1px);
+    }
+    
+    #saveAll { 
+      background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%); 
+      color: white; 
+      border: none; 
+      padding: 15px; 
+      width: 100%; 
+      border-radius: 10px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      margin-top: 25px; 
+      font-size: 16px; 
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+      transition: all 0.2s ease;
+    }
+    #saveAll:hover { 
+      background: linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%);
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 22px rgba(37, 99, 235, 0.42);
+    }
+    #saveAll:active {
+      transform: translateY(0.5px);
+    }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; }
+
+    /* Bouton fantôme moderne (Réinitialiser par défaut, Vider l'historique) */
+    .btn-ghost-reset, #resetBtn, #resetVisionBtn {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+      outline: none;
+    }
+    .btn-ghost-reset:hover, #resetBtn:hover, #resetVisionBtn:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #ef4444;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.15);
+    }
+    .btn-ghost-reset:active, #resetBtn:active, #resetVisionBtn:active {
+      transform: translateY(0.5px);
+    }
+
+    #refreshVisionModelsBtn, #clearOptHistoryBtn {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    #refreshVisionModelsBtn:hover {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: #818cf8;
+      transform: translateY(-1px);
+    }
+    #clearOptHistoryBtn:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+      transform: translateY(-1px);
+    }
+
+    #statusMsg { 
+      display: none; padding: 12px; margin-top: 15px; border-radius: 8px; 
+      text-align: center; font-weight: 600; font-size: 14.5px; 
+    }
+
+    .feature-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a73e8, #7c3aed);
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .option-row {
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+      margin: 14px 0;
+      font-size: 14.5px;
+    }
+
+    /* Sélecteur personnalisé d'IA avec logos officiels */
+    .ai-select-container {
+      position: relative;
+      width: 100%;
+      margin: 8px 0;
+      user-select: none;
+    }
+    .ai-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14.5px;
+      font-family: inherit;
+      box-sizing: border-box;
+      transition: all 0.15s ease;
+    }
+    .ai-select-trigger:hover {
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .ai-select-trigger.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+    }
+    .ai-selected-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+    .ai-logo-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .ai-dropdown-caret {
+      font-size: 10px;
+      opacity: 0.6;
+      transition: transform 0.2s ease;
+    }
+    .ai-select-trigger.active .ai-dropdown-caret {
+      transform: rotate(180deg);
+    }
+    .ai-select-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      z-index: 1000;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+    .ai-select-menu.open {
+      display: block;
+      animation: menuFadeIn 0.15s ease-out;
+    }
+    @keyframes menuFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ai-option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: all 0.12s ease;
+    }
+    .ai-option-item:hover {
+      background: rgba(26, 115, 232, 0.1);
+    }
+    .ai-option-item.selected {
+      background: rgba(26, 115, 232, 0.15);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Style du sélecteur d'icônes interactif */
+    .icon-picker-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    
+    .icon-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      height: 42px;
+      min-width: 66px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    .icon-trigger-btn:hover {
+      border-color: var(--primary);
+      background: rgba(26, 115, 232, 0.08);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .icon-preview-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .icon-caret {
+      font-size: 9px;
+      opacity: 0.6;
+      transition: transform 0.2s ease;
+    }
+    .icon-trigger-btn.active .icon-caret {
+      transform: rotate(180deg);
+    }
+
+    .icon-input-field {
+      width: 60px !important;
+      height: 42px;
+      margin: 0 !important;
+      text-align: center;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .icon-picker-popup {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 330px;
+      max-height: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+      z-index: 9999;
+      box-sizing: border-box;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .icon-picker-popup.open {
+      display: flex;
+      animation: popupFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popupFadeIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .picker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(128,128,128,0.04);
+    }
+    .picker-close-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .picker-close-btn:hover {
+      color: var(--danger);
+      background: rgba(234, 67, 53, 0.1);
+    }
+
+    .picker-search-container {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .picker-search-input {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 7px 10px !important;
+      font-size: 12.5px !important;
+      border-radius: 6px !important;
+    }
+
+    .picker-scroll-area {
+      padding: 10px 12px;
+      overflow-y: auto;
+      max-height: 290px;
+    }
+    .picker-category {
+      margin-bottom: 14px;
+    }
+    .picker-category:last-child {
+      margin-bottom: 0;
+    }
+    .picker-cat-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .picker-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(128,128,128,0.06);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 19px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .picker-tile:hover {
+      background: rgba(26, 115, 232, 0.15);
+      border-color: var(--primary);
+      transform: scale(1.18);
+      z-index: 2;
+    }
+    .picker-tile.selected {
+      border-color: var(--primary);
+      background: rgba(26, 115, 232, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>
+      <img src="icon.png" class="header-icon" alt="Orbit"> 
+      <span>Orbit AI - Configuration</span>
+      <span style="margin-left: auto; font-size: 12px; font-weight: 500; color: #10b981; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.1);">💾 Sauvegarde auto active</span>
+    </h2>
+    
+    <label for="aiSelectTrigger">1. IA par défaut :</label>
+    <input type="hidden" id="aiUrl" value="https://gemini.google.com/app">
+    <div class="ai-select-container" id="aiSelectContainer">
+      <button type="button" class="ai-select-trigger" id="aiSelectTrigger" title="Changer d'IA par défaut">
+        <span class="ai-selected-display" id="aiSelectedDisplay">
+          <!-- Rempli dynamiquement par JS -->
+        </span>
+        <span class="ai-dropdown-caret">▼</span>
+      </button>
+
+      <div class="ai-select-menu" id="aiSelectMenu">
+        <div class="ai-option-item" data-value="https://gemini.google.com/app">
+          <span class="ai-logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="geminiGrad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1ba0e2"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs><path d="M12 0C12 6.627 6.627 12 0 12C6.627 12 12 17.373 12 24C12 17.373 17.373 12 24 12C17.373 12 12 6.627 12 0Z" fill="url(#geminiGrad1)"/></svg>
+          </span>
+          <span class="ai-name-label">Google Gemini</span>
+        </div>
+
+        <div class="ai-option-item" data-value="https://chatgpt.com">
+          <span class="ai-logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#10a37f"/><path d="M18.8 10.3a3.8 3.8 0 0 0-.3-2.5 3.9 3.9 0 0 0-4.5-1.9A3.9 3.9 0 0 0 10.9 4a4 4 0 0 0-3.8 2.8 3.9 3.9 0 0 0-2.3 1.7 4 4 0 0 0 .5 4.7 3.8 3.8 0 0 0 .3 2.5 3.9 3.9 0 0 0 4.5 1.9 3.9 3.9 0 0 0 3.1 1.9 4 4 0 0 0 3.8-2.8 3.9 3.9 0 0 0 2.3-1.7 4 4 0 0 0-.5-4.7zm-6.8 7.3a2.4 2.4 0 0 1-2-.9l1.6-1a1 1 0 0 0 .5.1 1.1 1.1 0 0 0 1.1-1.1v-2.2l1.7.9a2.4 2.4 0 0 1-2.9 4.2zm-4.6-2.6a2.4 2.4 0 0 1-.7-2.1l1.6 1a1 1 0 0 0 .4.3 1.1 1.1 0 0 0 1.5-.7l1-1.9 1.7.9a2.4 2.4 0 0 1-5.5 2.5zm-1.1-5a2.4 2.4 0 0 1 1.2-1.7v1.9a1 1 0 0 0-.1.5 1.1 1.1 0 0 0 .5 1.4l1.9 1.1-1 1.6a2.4 2.4 0 0 1-2.5-4.8zm9.1.5l-1.9-1.1 1-1.6a2.4 2.4 0 0 1 2.5 4.8 2.4 2.4 0 0 1-1.2 1.7v-1.9a1 1 0 0 0 .1-.5 1.1 1.1 0 0 0-.5-1.4zm1.1 4.5a2.4 2.4 0 0 1-.7 2.1l-1.6-1a1 1 0 0 0-.4-.3 1.1 1.1 0 0 0-1.5.7l-1 1.9-1.7-.9a2.4 2.4 0 0 1 5.5-2.5zm-4.6-4.1V8.7l1.7-1a2.4 2.4 0 0 1 3 4.2 2.4 2.4 0 0 1-2 .9l-1.6 1a1 1 0 0 0-.5-.1 1.1 1.1 0 0 0-1.1-1.1l.5-1.7z" fill="#fff"/></svg>
+          </span>
+          <span class="ai-name-label">OpenAI ChatGPT</span>
+        </div>
+
+        <div class="ai-option-item" data-value="https://claude.ai/new">
+          <span class="ai-logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#D97757"/><path d="M13.2 4.5h-2.4l.6 4.8-3.7-3.1-1.7 1.7 3.1 3.7-4.8-.6v2.4l4.8.6-3.1 3.7 1.7 1.7 3.7-3.1-.6 4.8h2.4l-.6-4.8 3.7 3.1 1.7-1.7-3.1-3.7 4.8.6v-2.4l-4.8-.6 3.1-3.7-1.7-1.7-3.7 3.1.6-4.8z" fill="#fff"/></svg>
+          </span>
+          <span class="ai-name-label">Anthropic Claude</span>
+        </div>
+
+        <div class="ai-option-item" data-value="local">
+          <span class="ai-logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#6366f1"/><path d="M12 4L4 8.5V15.5L12 20L20 15.5V8.5L12 4Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12L4 8.5M12 12V20M12 12L20 8.5" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#38bdf8"/></svg>
+          </span>
+          <span class="ai-name-label">LM Studio / Ollama (Local)</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="localAiConfigBox" style="display: none; margin-top: 10px; padding: 14px 16px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px;">
+      <label for="localAiUrl" style="margin-top: 0; font-size: 13.5px; color: var(--text);">🌐 Adresse du serveur local (OpenAI-compatible) :</label>
+      <div style="display: flex; gap: 8px; margin-top: 6px;">
+        <input type="text" id="localAiUrl" placeholder="http://127.0.0.1:1234/v1" value="http://127.0.0.1:1234/v1" style="margin: 0; flex: 1;">
+        <button type="button" id="testLocalAiBtn" style="background: #6366f1; color: white; border: none; border-radius: 8px; padding: 0 14px; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 13px;">🔌 Tester</button>
+      </div>
+      <div id="testLocalAiResult" style="font-size: 12.5px; margin-top: 8px; display: none;"></div>
+      <div style="margin-top: 10px;">
+        <label for="localTextModelSelect" style="font-size: 13px; color: var(--text); margin-bottom: 4px; display: block;">Modèle Texte par défaut :</label>
+        <select id="localTextModelSelect" style="margin: 0; width: 100%;">
+          <option value="">Auto (Premier modèle disponible)</option>
+        </select>
+      </div>
+      <div style="font-size: 11.5px; opacity: 0.7; margin-top: 6px;">
+        💡 Compatible avec LM Studio (<code>http://127.0.0.1:1234/v1</code> ou <code>http://169.254.83.107:1234/v1</code>) et Ollama (<code>http://localhost:11434/v1</code>).
+      </div>
+    </div>
+
+    <div class="option-row" style="margin-top: 20px;">
+      <label class="switch"><input type="checkbox" id="enableDonut"><span class="slider"></span></label>
+      <span><strong>Menu circulaire Donut</strong> (Style Filee sous la souris)<span class="feature-badge">NOUVEAU</span></span>
+    </div>
+
+    <div id="donutKeyContainer" style="margin: 8px 0 16px 28px;">
+      <label for="donutKey" style="font-size: 13.5px; margin: 4px 0; color: var(--muted);">⚡ Touche pour faire jaillir le Donut au curseur :</label>
+      <select id="donutKey">
+        <option value="Shift" selected>Touche Shift (Maj) maintenue pendant la sélection (Par défaut - Recommandé)</option>
+        <option value="Control">Touche Ctrl maintenue pendant la sélection</option>
+        <option value="Alt">Touche Alt maintenue pendant la sélection</option>
+        <option value="always">Direct (Sans touche, à chaque sélection de texte)</option>
+      </select>
+    </div>
+
+    <div class="option-row">
+      <label class="switch"><input type="checkbox" id="tabReuse"><span class="slider"></span></label>
+      <span><strong>Éviter les onglets en double</strong> (Recycle l'onglet existant de l'IA)</span>
+    </div>
+
+    <!-- Configuration de la Synthèse Vocale (Lecture audio) -->
+    <div style="margin: 20px 0; padding: 16px 18px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 12px;">
+      <div style="font-weight: 600; font-size: 14.5px; color: var(--text); display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span>🔊 Synthèse vocale Haute Définition</span>
+        </div>
+        <span style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;">Voix HD Studio</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Voix HD multilingue -->
+        <div>
+          <label style="font-size: 13.5px; margin: 0 0 6px 0; color: var(--muted); display: block;">Moteur vocal universel :</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <div style="flex: 1; padding: 9px 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 8px;">
+              <span>🌐</span> <strong>Voix Haute Définition Studio (Deep Learning multilingue : FR, AR, EN...)</strong>
+            </div>
+            <button type="button" id="testSpeechBtn" style="background: #4f46e5; color: white; border: none; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 13px;" title="Écouter un extrait de test">▶️ Tester</button>
+          </div>
+          <div style="margin-top: 6px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px;">
+            <span style="color: #10b981;">✔</span> <span>Qualité vocale neuronale fluide, humaine et naturelle pour toutes les langues (Français, Arabe, Anglais...).</span>
+          </div>
+        </div>
+
+        <!-- Réglage de la vitesse -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label for="speechRate" style="font-size: 13.5px; margin: 0; color: var(--muted);">Vitesse de lecture :</label>
+            <span id="speechRateLabel" style="font-size: 13px; font-weight: 600; color: var(--primary);">1.0x (Normale)</span>
+          </div>
+          <input type="range" id="speechRate" min="0.5" max="2.0" step="0.1" value="1.0" style="width: 100%; margin: 0; cursor: pointer; accent-color: var(--primary);">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 3px;">
+            <span>0.5x (Lente)</span>
+            <span>1.0x (Normale)</span>
+            <span>1.5x (Rapide)</span>
+            <span>2.0x (Très rapide)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <label style="margin: 0; font-size: 16px;">2. Vos menus et sous-menus :</label>
+      <button type="button" id="resetBtn" class="btn-ghost-reset" title="Restaurer la liste des menus par défaut"><span style="display:inline-block; font-size: 13px;">🔄</span> <span>Réinitialiser par défaut</span></button>
+    </div>
+    <div id="menuList" style="margin-top: 12px;"></div>
+
+    <div class="form-group">
+      <strong id="formTitle" style="font-size: 15px;">Ajouter un nouveau menu</strong>
+      <div style="display:flex; gap: 10px; margin-top: 6px; align-items: center; position: relative;">
+        <!-- MINI BOUTON UNIQUE SÉLECTEUR D'ICÔNE & POPUP -->
+        <div class="icon-picker-wrapper" id="iconPickerWrapper">
+          <button type="button" id="iconPickerBtn" class="icon-trigger-btn" title="Cliquer pour choisir une icône ou un drapeau">
+            <span id="iconPreview" class="icon-preview-display">✨</span>
+            <span class="icon-caret">▼</span>
+          </button>
+          <input type="hidden" id="newIcon" value="✨">
+          
+          <!-- POPUP SÉLECTEUR D'ICÔNES -->
+          <div id="iconPickerPopup" class="icon-picker-popup">
+            <div class="picker-header">
+              <span style="font-weight: bold; font-size: 13.5px;">Choisir une icône</span>
+              <button type="button" id="closePickerBtn" class="picker-close-btn" title="Fermer">✕</button>
+            </div>
+            <div class="picker-search-container">
+              <input type="text" id="pickerSearch" placeholder="🔍 Filtrer les icônes..." class="picker-search-input">
+            </div>
+            <div id="pickerContent" class="picker-scroll-area">
+              <!-- Rempli dynamiquement en JS -->
+            </div>
+          </div>
+        </div>
+
+        <input type="text" id="newTitle" placeholder="Titre du menu (ex: Synthétiser)" style="margin: 0; flex-grow: 1;">
+      </div>
+      <textarea id="newPrompt" placeholder="Prompt. Utilisez {{text}} pour insérer la sélection (ex: Fais une synthèse rapide de : {{text}})"></textarea>
+      <div class="btn-row">
+        <button type="button" id="addBtn" class="btn-primary-action"><span>➕</span> <span>Ajouter</span></button>
+        <button type="button" id="cancelBtn" class="btn-secondary-action">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Section 3 : Menus Vision -->
+    <div class="section-header" style="margin-top: 36px; border-top: 1px solid var(--border); padding-top: 22px;">
+      <label style="margin: 0; font-size: 16px;">3. Vos menus Vision :</label>
+      <button type="button" id="resetVisionBtn" class="btn-ghost-reset" title="Restaurer la liste des menus Vision par défaut"><span style="display:inline-block; font-size: 13px;">🔄</span> <span>Réinitialiser par défaut</span></button>
+    </div>
+    <div style="font-size: 12.5px; color: var(--muted); margin: 6px 0 12px 0;">
+      Ces actions apparaissent sur le Donut circulaire lorsque vous maintenez le clic droit enfoncé sur une image (ou via le clic droit contextuel sur image).
+    </div>
+
+    <!-- Sélecteur de Modèle Vision -->
+    <div style="margin: 10px 0 18px 0; padding: 12px 14px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <label for="visionModelSelect" style="margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text);">👁️ Modèle de Vision utilisé (LM Studio / Ollama) :</label>
+        <button type="button" id="refreshVisionModelsBtn" style="background: none; border: 1px solid var(--border); color: var(--muted); padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 12px;" title="Actualiser les modèles détectés sur LM Studio">🔄 Actualiser</button>
+      </div>
+      <select id="visionModelSelect" style="margin: 4px 0 0 0; width: 100%;">
+        <option value="">Auto (Détection automatique du modèle multimodal / VL)</option>
+      </select>
+      <div id="visionModelStatus" style="font-size: 11.5px; color: var(--muted); margin-top: 5px;">
+        💡 Choisissez le modèle qui traitera les images (ex: <code>lfm3-vl-2b</code>, <code>qwen3.8-2b-heretic-max</code>, <code>qwen2.5-vl</code>).
+      </div>
+    </div>
+
+    <div id="visionMenuList" style="margin-top: 12px;"></div>
+
+    <div class="form-group" style="margin-top: 16px;">
+      <strong id="visionFormTitle" style="font-size: 15px;">Ajouter une action Vision</strong>
+      <div style="display:flex; gap: 10px; margin-top: 6px; align-items: center; position: relative;">
+        <!-- MINI BOUTON SÉLECTEUR D'ICÔNE VISION -->
+        <div class="icon-picker-wrapper" id="visionIconPickerWrapper">
+          <button type="button" id="visionIconPickerBtn" class="icon-trigger-btn" title="Cliquer pour choisir une icône">
+            <span id="visionIconPreview" class="icon-preview-display">🖼️</span>
+            <span class="icon-caret">▼</span>
+          </button>
+          <input type="hidden" id="newVisionIcon" value="🖼️">
+          
+          <div id="visionIconPickerPopup" class="icon-picker-popup">
+            <div class="picker-header">
+              <span style="font-weight: bold; font-size: 13.5px;">Choisir une icône</span>
+              <button type="button" id="closeVisionPickerBtn" class="picker-close-btn" title="Fermer">✕</button>
+            </div>
+            <div class="picker-search-container">
+              <input type="text" id="visionPickerSearch" placeholder="🔍 Filtrer les icônes..." class="picker-search-input">
+            </div>
+            <div id="visionPickerContent" class="picker-scroll-area"></div>
+          </div>
+        </div>
+
+        <input type="text" id="newVisionTitle" placeholder="Titre de l'action Vision (ex: Détecter les objets)" style="margin: 0; flex-grow: 1;">
+      </div>
+      <textarea id="newVisionPrompt" placeholder="Prompt vision (ex: Décris avec précision tous les détails, couleurs et objets présents dans cette image)"></textarea>
+      <div class="btn-row">
+        <button type="button" id="addVisionBtn" class="btn-primary-action"><span>➕</span> <span>Ajouter</span></button>
+        <button type="button" id="cancelVisionBtn" class="btn-secondary-action">Annuler</button>
+      </div>
+    </div>
+
+    <button id="saveAll">ENREGISTRER TOUT</button>
+    <div id="statusMsg"></div>
+
+    <div class="section-header" style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 20px;">
+      <label style="margin: 0; font-size: 16px;">🕒 Historique des réponses IA :</label>
+      <button type="button" id="clearOptHistoryBtn" class="btn-ghost-reset" title="Vider tout l'historique"><span>🗑️</span> <span>Vider l'historique</span></button>
+    </div>
+    <div id="optionsHistoryList" style="margin-top: 10px; max-height: 240px; overflow-y: auto; background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 10px; padding: 10px;">
+      <!-- Rempli dynamiquement en JS -->
+    </div>
+
+    <!-- Informations Développeur & Version -->
+    <div style="margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 13px;">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px;">
+        <strong style="color: var(--text); font-size: 15px; letter-spacing: 0.3px;">Orbit AI</strong>
+        <span style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px;">v6.2</span>
+      </div>
+      <div style="margin-bottom: 10px; color: var(--text); font-size: 13.5px;">
+        Développeur : <strong style="color: var(--primary);">Chemce eddine</strong>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 13px;">
+        <a href="mailto:chemce512@gmail.com" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+          <span>✉️</span> <span>chemce512@gmail.com</span>
+        </a>
+        <a href="https://wa.me/213557993068" target="_blank" style="color: #22c55e; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 500;">
+          <span>💬</span> <span>WhatsApp : +213 557 99 30 68</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="constants.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
